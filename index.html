@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light">
+<title>香港主体地形 · 立体地形</title>
+<link rel="stylesheet" href="assets/3e6e260f0c425b81b8f362b1.css">
+<style>
+#album-open{display:none}
+@media(max-width:760px),(pointer:coarse){#album-open{display:block;min-height:44px} .header-tools button{min-height:44px}}
+@media(max-width:410px){.identity h1{font-size:14px!important}.header-tools{gap:2px!important}.header-tools button{padding-inline:5px!important}}
+.terrain-range h3,.range-ends{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.terrain-range output{font-size:13px;font-variant-numeric:tabular-nums;color:#385e50}
+.terrain-range input{display:block;box-sizing:border-box;width:100%;margin:0;min-height:30px;accent-color:#487d6c;cursor:pointer}
+.terrain-range input:focus-visible{outline:2px solid #487d6c;outline-offset:2px}
+.range-ends{font-size:12px;color:#526357}
+@media(max-width:760px){
+  body{grid-template-columns:minmax(0,1fr)}
+  header,main,footer,#views,.identity{min-width:0}
+  #views{max-width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
+  #views button{flex:none}
+}
+@media(max-width:440px){
+  .identity .mark,.identity p{display:none}
+  .identity h1{font-size:16px;letter-spacing:.04em;white-space:nowrap}
+  header{column-gap:6px}
+}
+</style>
+<meta name="apple-mobile-web-app-title" content="香港地形"></head>
+<body>
+<header>
+  <div class="identity"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>香港主体地形</h1><p>山地与近岸岛屿</p></div></div>
+  <div class="header-tools"><button id="album-open" type="button">相册</button><button id="clean">净画面</button><button id="png">保存 PNG</button><button id="panel-toggle" aria-controls="controls" aria-expanded="true">模型参数</button></div>
+</header>
+<main>
+  <section id="stage" aria-label="香港三维地形">
+    <div id="viewport" tabindex="0" aria-label="拖动旋转，滚轮缩放，按住 Shift 拖动平移"></div>
+    <div id="photo-pins"></div>
+    <div id="status" role="status">正在载入地形…</div>
+    <button id="trail-mobile" hidden type="button">远足路线</button>
+    <button id="trail-callout" hidden type="button"></button>
+    <div class="map-instruments">
+      <button id="north" title="恢复朝北" aria-label="恢复朝北"><span id="compass">↑</span><small>N</small></button>
+      <div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button></div>
+    </div>
+    <div class="scale"><span id="scale-label"></span><i id="scale-rule"></i></div>
+    <button id="return-ui" hidden>退出净画面</button>
+  </section>
+  <aside id="controls">
+    <div class="panel-title"><h2>模型参数</h2><button id="panel-close" aria-label="收起模型参数">×</button></div>
+    <section id="trail-panel" class="layers">
+      <label class="trail-heading" for="trail-toggle">显示路径<input id="trail-toggle" type="checkbox" aria-controls="trail-tools"><span class="switch"></span></label>
+      <div id="trail-tools" hidden>
+        <label class="trail-search-label" for="trail-query">搜索远足路线</label>
+        <input id="trail-query" type="search" autocomplete="off" placeholder="麦理浩径 3 段" aria-controls="trail-results">
+        <div id="trail-shortcuts" class="trail-chips"></div>
+        <div id="trail-summary" aria-live="polite"></div>
+        <div id="trail-results" aria-label="搜索结果"></div>
+        <div id="trail-selection" hidden>
+          <div class="trail-selection-title"><strong>地图上的路线</strong><button id="trail-clear" type="button">清空</button></div>
+          <div id="trail-selected"></div>
+          <div id="trail-neighbours" class="trail-chips" aria-label="可接续的路段"></div>
+          <small id="trail-endpoint-hint" class="trail-note" hidden></small>
+          <button id="trail-fit" type="button">查看全部已选路线</button>
+        </div>
+      </div>
+    </section>
+    <section id="photo-panel" aria-label="路线照片"></section>
+    <section class="terrain-range">
+      <h3><label for="mult">地形高度</label><output id="mult-out" for="mult">1× · 真实高度</output></h3>
+      <input id="mult" type="range" min="1" max="2.5" step="0.05" value="1" aria-describedby="height-caption">
+      <div class="range-ends" aria-hidden="true"><span>1× 真实</span><span>2.5×</span></div>
+      <p id="height-caption"></p></section>
+    <section class="terrain-range">
+      <h3><label for="terraces">地表形态</label><output id="terraces-out" for="terraces">连续</output></h3>
+      <input id="terraces" type="range" min="0" max="2" step="0.1" value="0" aria-label="地表形态，模型台阶高度">
+      <div class="range-ends" aria-hidden="true"><span>连续</span><span>2 mm 台阶</span></div></section>
+    <section class="layers"><h3>显示图层</h3>
+      <label>三维地标<input id="city" type="checkbox" checked><span class="switch"></span></label>
+      <label>单色材质<input id="mono" type="checkbox"><span class="switch"></span></label></section>
+    <section class="metadata"><h3>模型比例</h3>
+      <dl><dt>画幅</dt><dd id="size-out">600 × 450 mm</dd><dt>地理取景</dt><dd>56 × 42 km</dd><dt>水平比例</dt><dd id="ratio-out"></dd></dl></section>
+    <details id="sources"><summary>数据来源与精度</summary><div id="source-body"></div><details><summary>HEIC 解码器与许可证</summary><p><a href="assets/40c91cd051c898ba892324c4.txt" download="NOTICES.txt">解码器许可</a></p><p><a href="assets/00251986c29d34d3af7117ed.tar.gz" download="libde265-1.0.15-source.tar.gz">libde265-1.0.15-source.tar.gz</a></p><p><a href="assets/3be49950c75d3fd9318ba775.tar.gz" download="libheif-1.23.5-source.tar.gz">libheif-1.23.5-source.tar.gz</a></p><p><a href="assets/8e3395ca983e369448bea84d.tar.gz" download="libheif-emscripten-1.23.5-source.tar.gz">libheif-emscripten-1.23.5-source.tar.gz</a></p><p><a href="assets/db9c0c25b15c5c351ac5b045.tar.gz" download="libheif-js-d8ec4bc-source.tar.gz">libheif-js-d8ec4bc-source.tar.gz</a></p></details></details>
+  </aside>
+</main>
+<footer>
+  <nav id="views" aria-label="取景位置"><span>取景</span><button data-view="all" aria-pressed="true">全景</button><button data-view="top">正俯视</button><button data-view="ridge">大帽山</button><button data-view="lantau">大屿山</button><button data-view="harbour">维港</button><button data-view="saikung">西贡</button><button data-view="islands">南丫 · 长洲</button></nav>
+  <p class="gesture"><span class="desktop">拖动旋转　·　滚轮缩放　·　Shift 拖动平移</span><span class="touch">单指旋转　·　双指缩放、转动或平移</span></p>
+</footer>
+<noscript>请启用 JavaScript 查看三维地形。</noscript>
+<script defer src="assets/9ecebf89689fbcf853faf49c.js"></script>
+<script defer src="assets/2f4b27f84f7396909471bf3b.js"></script>
+<script defer src="assets/8a08a0fa72a1aded30ea49ab.js"></script>
+<script defer src="assets/01e81259dbee7811d75b311a.js"></script>
+<script defer src="assets/d433409211dde224010a8236.js"></script>
+<script defer src="assets/15096887f759d21a592002c7.js"></script>
+<script defer src="assets/ee616bd77088a62fd8375915.js"></script>
+<script defer src="assets/ed147c3fce574b8a7ebf221a.js"></script>
+<script defer src="assets/895c9012036c77b344cec4d2.js"></script>
+</body></html>
